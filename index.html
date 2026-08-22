@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Gestão Técnica Pro — Plataforma completa de suporte técnico e gerenciamento de infraestrutura." />
+  <title>Suporte IT — Gestão Técnica Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       TELA DE LOGIN EXCLUSIVA (Somente Login)
+  ====================================================================== -->
+  <div id="loginScreen" class="login-screen" style="display: flex;">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo" aria-hidden="true">
+          <span class="material-symbols-outlined">hub</span>
+        </div>
+        <h2 class="login-title">Acesso ao Suporte IT</h2>
+        <p class="login-subtitle">Entre com suas credenciais de acesso</p>
+      </div>
+
+      <form id="formLogin" class="login-form">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Nome de Usuário</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input id="loginUsername" class="form-input" type="text" placeholder="Ex: admin" required autofocus style="padding-left: 36px;" />
+            <span class="material-symbols-outlined" style="position: absolute; left: 10px; font-size: 18px; color: var(--color-on-surface-variant);">person</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Senha</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input id="loginPassword" class="form-input" type="password" placeholder="Digite sua senha" required style="padding-left: 36px;" />
+            <span class="material-symbols-outlined" style="position: absolute; left: 10px; font-size: 18px; color: var(--color-on-surface-variant);">lock</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary login-btn-submit">
+          <span class="material-symbols-outlined">login</span>
+          Entrar no Sistema
+        </button>
+
+        <div style="background: var(--color-surface-container-low); padding: 10px 14px; border-radius: var(--radius-md); font-size: 11px; color: var(--color-on-surface-variant); line-height: 16px;">
+          <strong>💡 Usuário Padrão Admin:</strong><br />
+          Usuário: <code>admin</code> • Senha: <code>admin</code>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       Layout Raiz da Aplicação
+  ====================================================================== -->
+  <div id="appLayout" class="app-layout" style="display: none;">
+
+    <!-- Overlay do Drawer (mobile) -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         Sidebar / Navegação Principal
+    ================================================================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegação principal">
+
+      <!-- Logo & Marca -->
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true">
+          <span class="material-symbols-outlined">hub</span>
+        </div>
+        <span class="sidebar__app-name">Suporte IT</span>
+      </div>
+
+      <!-- Links de Navegação SPA -->
+      <nav class="sidebar__nav" aria-label="Menu principal">
+        <a href="#painel-geral" id="navLinkPainelGeral" class="sidebar__nav-item is-active" data-view="view-painel-geral">
+          <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+          <span class="sidebar__nav-label">Painel Geral</span>
+        </a>
+        <a href="#meus-chamados" id="navLinkMeusChamados" class="sidebar__nav-item" data-view="view-meus-chamados">
+          <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+          <span class="sidebar__nav-label">Meus Chamados</span>
+        </a>
+        <a href="#relatorios" id="navLinkRelatorios" class="sidebar__nav-item" data-view="view-relatorios">
+          <span class="material-symbols-outlined" aria-hidden="true">assessment</span>
+          <span class="sidebar__nav-label">Relatórios</span>
+        </a>
+        <a href="#configuracoes" id="navLinkConfiguracoes" class="sidebar__nav-item" data-view="view-configuracoes">
+          <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+          <span class="sidebar__nav-label">Configurações</span>
+        </a>
+      </nav>
+
+      <!-- Perfil Técnico Conectado -->
+      <div class="sidebar__footer">
+        <div class="sidebar__user" id="sidebarUserTrigger" style="cursor: pointer;" title="Clique para alterar foto de perfil">
+          <div class="sidebar__avatar" id="sidebarUserAvatarWrap" aria-hidden="true">
+            <span id="sidebarAvatarIcon" class="material-symbols-outlined">person</span>
+            <img id="sidebarAvatarImg" class="avatar-round-img" style="display: none;" alt="Foto de perfil" />
+          </div>
+          <div class="sidebar__user-info">
+            <span id="sidebarUserName" class="sidebar__user-name">Administrador</span>
+            <span id="sidebarUserStatusText" class="sidebar__user-status">Online • Administrador</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- =================================================================
+         Área de Conteúdo Principal
+    ================================================================== -->
+    <div class="main-content">
+
+      <!-- Header Superior Fixo -->
+      <header class="header" role="banner">
+
+        <!-- Botão Hambúrguer Mobile -->
+        <button id="btnHamburger" class="header__hamburger" aria-label="Abrir menu lateral">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+
+        <!-- Busca Global (Visível apenas em Painel Geral e Meus Chamados) -->
+        <div id="headerSearchContainer" class="header__search" role="search">
+          <input
+            id="globalSearchInput"
+            type="search"
+            class="header__search-input"
+            placeholder="Buscar chamados por título ou usuário..."
+            aria-label="Buscar chamados por título ou usuário"
+          />
+          <button id="btnHeaderSearchSubmit" type="button" class="header__search-btn" title="Buscar" aria-label="Buscar chamados">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          </button>
+        </div>
+
+        <!-- Ações do Cabeçalho -->
+        <div class="header__actions">
+          <button id="btnOpenNewTicketHeader" class="btn-primary" style="padding: 8px 18px; font-size: 11px;" type="button">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            <span class="hidden-mobile">Novo Chamado</span>
+          </button>
+
+          <button id="btnNotifications" class="header__notif-btn" aria-label="Notificações">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span class="header__notif-badge"></span>
+          </button>
+
+          <button id="btnUserMenu" class="header__user-btn" aria-label="Menu do usuário / Perfil" title="Clique para gerenciar perfil">
+            <div class="header__user-avatar" id="headerUserAvatarWrap" aria-hidden="true">
+              <span id="headerAvatarIcon" class="material-symbols-outlined">person</span>
+              <img id="headerAvatarImg" class="avatar-round-img" style="display: none;" alt="Foto de perfil" />
+            </div>
+            <span id="headerUserName" class="header__user-name">Administrador</span>
+            <span id="headerUserRoleBadge" class="badge-role badge-role--admin" style="margin-left: 2px;">Admin</span>
+          </button>
+
+          <!-- Botão de Ajuda (?) com Popover de Informações -->
+          <div class="help-info-wrapper" style="position: relative;">
+            <button id="btnHelpInfo" class="action-btn header__help-btn" aria-label="Informações de Ajuda" title="Informações de Ajuda">
+              <span class="material-symbols-outlined">help</span>
+            </button>
+
+            <!-- Dropdown Popover de Informações de Ajuda -->
+            <div id="helpInfoPopover" class="help-info-popover" style="display: none;">
+              <div class="help-info-popover__header">
+                <span class="material-symbols-outlined" style="font-size: 18px; color: var(--color-primary);">support_agent</span>
+                <span id="helpInfoTitleText" class="help-info-popover__title">Suporte & Ajuda</span>
+              </div>
+              <div class="help-info-popover__body">
+                <div id="helpInfoEmailRow" class="help-info-item" style="display: none;">
+                  <span class="material-symbols-outlined">mail</span>
+                  <a id="helpInfoEmailLink" href="#" target="_blank" rel="noopener"></a>
+                </div>
+                <div id="helpInfoSiteRow" class="help-info-item" style="display: none;">
+                  <span class="material-symbols-outlined">language</span>
+                  <a id="helpInfoSiteLink" href="#" target="_blank" rel="noopener"></a>
+                </div>
+                <div id="helpInfoPhoneRow" class="help-info-item" style="display: none;">
+                  <span class="material-symbols-outlined">call</span>
+                  <a id="helpInfoPhoneLink" href="#"></a>
+                </div>
+                <div id="helpInfoEmptyMsg" style="display: none; font-size: 12px; color: var(--color-on-surface-variant); text-align: center; padding: 6px 0;">
+                  Nenhuma informação de ajuda cadastrada no momento.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão Sair / Logout -->
+          <button id="btnLogout" class="action-btn" title="Sair do sistema" style="color: var(--color-error); margin-left: 4px;">
+            <span class="material-symbols-outlined">logout</span>
+          </button>
+        </div>
+
+      </header>
+
+      <!-- =============================================================
+           VIEW 1: PAINEL GERAL (DASHBOARD)
+      ============================================================== -->
+      <main id="view-painel-geral" class="app-view is-visible page">
+        <div class="page__inner">
+
+          <!-- Hero Painel Geral (Logo em cima, Título e Subtítulo embaixo e centralizado) + Filtro Superior Direito -->
+          <section class="page__hero page__hero--centered" style="position: relative;">
+            <!-- Combo Filtro de Status no Canto Superior Direito -->
+            <div class="dashboard-top-filter" style="position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 8px; background: #ffffff; padding: 6px 12px; border-radius: var(--radius-full); box-shadow: var(--shadow-sm); border: 1px solid var(--color-outline-variant);">
+              <span class="material-symbols-outlined" style="font-size: 18px; color: var(--color-primary);">filter_list</span>
+              <label for="dashboardStatusFilterSelect" style="font-size: 12px; font-weight: 600; color: var(--color-on-surface); white-space: nowrap;">Status:</label>
+              <select id="dashboardStatusFilterSelect" class="form-select" style="padding: 4px 28px 4px 8px; font-size: 12px; border-radius: var(--radius-md); height: 28px; background-position: right 6px center;">
+                <option value="todos">Todos os Status</option>
+              </select>
+            </div>
+
+            <div class="hero__centered-content">
+              <!-- Logo / Imagem no Topo -->
+              <div id="heroBrandImgWrap" class="hero__brand-img-wrap" aria-hidden="true">
+                <img id="heroBrandImg" class="hero__brand-img" alt="Logo / Imagem do Sistema" />
+              </div>
+
+              <!-- Eyebrow / Tag Centralizada -->
+              <div class="page__eyebrow page__eyebrow--centered" aria-hidden="true">
+                <span class="page__eyebrow-line"></span>
+                <span class="page__eyebrow-label">Visão Geral</span>
+                <span class="page__eyebrow-line"></span>
+              </div>
+
+              <!-- Título & Subtítulo Centralizados -->
+              <h1 id="systemMainTitle" class="page__title page__title--centered">Painel de Operações</h1>
+              <p id="systemMainSubtitle" class="page__subtitle page__subtitle--centered">Monitoramento em tempo real da infraestrutura e requisições de serviço.</p>
+
+              <!-- Botão Novo Chamado Centralizado -->
+              <div style="margin-top: 14px;">
+                <button class="btn-primary btn-open-modal-ticket" type="button">
+                  <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                  NOVO CHAMADO
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Grid de Métricas Principais (Dinamizadas) -->
+          <section aria-label="Métricas de suporte">
+            <div class="metrics-grid">
+
+              <!-- Card Abertos / Pendentes -->
+              <article class="metric-card metric-card--error">
+                <div class="metric-card__glow" aria-hidden="true"></div>
+                <div class="metric-card__header">
+                  <span class="metric-card__label">Abertos</span>
+                  <div class="metric-card__icon" aria-hidden="true">
+                    <span class="material-symbols-outlined">inbox</span>
+                  </div>
+                </div>
+                <div class="metric-card__body">
+                  <span id="metric-abertos-val" class="metric-card__value">0</span>
+                  <span class="metric-card__delta metric-card__delta--error">
+                    <span class="material-symbols-outlined">arrow_upward</span> +12%
+                  </span>
+                </div>
+              </article>
+
+              <!-- Card Em Atendimento -->
+              <article class="metric-card metric-card--blue">
+                <div class="metric-card__glow" aria-hidden="true"></div>
+                <div class="metric-card__header">
+                  <span class="metric-card__label">Em Atendimento</span>
+                  <div class="metric-card__icon" aria-hidden="true">
+                    <span class="material-symbols-outlined">engineering</span>
+                  </div>
+                </div>
+                <div class="metric-card__body">
+                  <span id="metric-atendimento-val" class="metric-card__value">0</span>
+                  <span class="metric-card__delta metric-card__delta--neutral">Estável</span>
+                </div>
+              </article>
+
+              <!-- Card Aguardando Peças -->
+              <article class="metric-card metric-card--neutral">
+                <div class="metric-card__glow" aria-hidden="true"></div>
+                <div class="metric-card__header">
+                  <span class="metric-card__label">Aguardando Peças</span>
+                  <div class="metric-card__icon" aria-hidden="true">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                  </div>
+                </div>
+                <div class="metric-card__body">
+                  <span id="metric-pecas-val" class="metric-card__value">0</span>
+                  <span class="metric-card__delta metric-card__delta--error">
+                    <span class="material-symbols-outlined">arrow_upward</span> +2
+                  </span>
+                </div>
+              </article>
+
+              <!-- Card Concluídos Hoje -->
+              <article class="metric-card metric-card--teal">
+                <div class="metric-card__glow" aria-hidden="true"></div>
+                <div class="metric-card__header">
+                  <span class="metric-card__label">Concluídos Hoje</span>
+                  <div class="metric-card__icon" aria-hidden="true">
+                    <span class="material-symbols-outlined">task_alt</span>
+                  </div>
+                </div>
+                <div class="metric-card__body">
+                  <span id="metric-concluidos-val" class="metric-card__value">0</span>
+                  <span class="metric-card__delta metric-card__delta--positive">
+                    <span class="material-symbols-outlined">arrow_upward</span> +5%
+                  </span>
+                </div>
+                <div class="metric-card__progress-bar" aria-hidden="true">
+                  <div id="metric-progress-fill" class="metric-card__progress-fill" style="width: 75%;"></div>
+                </div>
+              </article>
+
+            </div>
+          </section>
+
+          <!-- Tabela de Chamados Recentes -->
+          <section class="tickets-panel">
+            <div class="tickets-panel__header">
+              <h2 class="tickets-panel__title">Chamados Recentes</h2>
+
+              <div id="dashboardCategoryFilter" class="filter-tabs" role="group" aria-label="Filtrar por categoria">
+                <!-- Preenchido dinamicamente via app.js -->
+              </div>
+            </div>
+
+            <div class="tickets-table-wrapper">
+              <table class="tickets-table">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Assunto</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Prioridade</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTicketsTableBody">
+                  <!-- Inserido dinamicamente -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tickets-panel__footer">
+              <a href="#meus-chamados" class="btn-ver-todos">Ver todos os chamados na íntegra &rarr;</a>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- =============================================================
+           VIEW 2: MEUS CHAMADOS (GERENCIAMENTO COMPLETO)
+      ============================================================== -->
+      <main id="view-meus-chamados" class="app-view page">
+        <div class="page__inner">
+
+          <section class="page__hero">
+            <div>
+              <div class="page__eyebrow" aria-hidden="true">
+                <span class="page__eyebrow-line"></span>
+                <span class="page__eyebrow-label">Operação</span>
+              </div>
+              <h1 class="page__title">Meus Chamados</h1>
+              <p class="page__subtitle">Gerencie, filtre e atualize o status de todos os tickets de suporte.</p>
+            </div>
+
+            <button class="btn-primary btn-open-modal-ticket" type="button">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              NOVO CHAMADO
+            </button>
+          </section>
+
+          <section class="tickets-panel">
+            <div class="tickets-panel__header">
+              <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <h2 class="tickets-panel__title">Listagem de Tickets</h2>
+                <input
+                  id="filterTicketsInput"
+                  type="text"
+                  class="form-input"
+                  placeholder="Buscar por título ou usuário..."
+                  style="width: 250px; padding: 6px 12px; font-size: 12px;"
+                />
+              </div>
+
+              <div id="ticketsStatusFilter" class="filter-tabs" role="group" aria-label="Filtrar por status">
+                <!-- Filtros de Status dinâmicos -->
+              </div>
+            </div>
+
+            <div class="tickets-table-wrapper">
+              <table class="tickets-table">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Assunto & Solicitante</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Prioridade</th>
+                    <th scope="col">Status Atual</th>
+                    <th scope="col">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="allTicketsTableBody">
+                  <!-- Inserido dinamicamente -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- =============================================================
+           VIEW 3: RELATÓRIOS (MÉTRICAS E ESTATÍSTICAS)
+      ============================================================== -->
+      <main id="view-relatorios" class="app-view page">
+        <div class="page__inner">
+
+          <section class="page__hero">
+            <div>
+              <div class="page__eyebrow" aria-hidden="true">
+                <span class="page__eyebrow-line"></span>
+                <span class="page__eyebrow-label">Métricas de Desempenho</span>
+              </div>
+              <h1 class="page__title">Relatórios & Análise</h1>
+              <p class="page__subtitle">Visão analítica da distribuição de chamados por categoria, criticidade e taxa de resolução.</p>
+            </div>
+
+            <button id="btnExportData" class="btn-secondary" type="button">
+              <span class="material-symbols-outlined">download</span>
+              Exportar Relatório (JSON)
+            </button>
+          </section>
+
+          <div class="reports-grid">
+            
+            <!-- Distribuição por Categoria -->
+            <article class="chart-card">
+              <div class="config-card__header">
+                <h3 class="config-card__title">
+                  <span class="material-symbols-outlined">pie_chart</span>
+                  Chamados por Categoria
+                </h3>
+              </div>
+              <div id="chartCategoryBars" class="chart-bars">
+                <!-- Barras dinâmicas -->
+              </div>
+            </article>
+
+            <!-- Distribuição por Status -->
+            <article class="chart-card">
+              <div class="config-card__header">
+                <h3 class="config-card__title">
+                  <span class="material-symbols-outlined">donut_large</span>
+                  Chamados por Status
+                </h3>
+              </div>
+              <div id="chartStatusBarBars" class="chart-bars">
+                <!-- Barras dinâmicas -->
+              </div>
+            </article>
+
+            <!-- Distribuição por Prioridade -->
+            <article class="chart-card">
+              <div class="config-card__header">
+                <h3 class="config-card__title">
+                  <span class="material-symbols-outlined">flag</span>
+                  Nível de Criticidade (Prioridade)
+                </h3>
+              </div>
+              <div id="chartPriorityBars" class="chart-bars">
+                <!-- Barras dinâmicas -->
+              </div>
+            </article>
+
+            <!-- Resumo Executivo / SLA -->
+            <article class="chart-card">
+              <div class="config-card__header">
+                <h3 class="config-card__title">
+                  <span class="material-symbols-outlined">speed</span>
+                  Indicadores de Eficiência
+                </h3>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 8px;">
+                <div class="management-item">
+                  <div>
+                    <strong style="display: block; font-size: 13px;">Total de Chamados Registrados</strong>
+                    <span class="management-item__meta">Volume total na base de dados</span>
+                  </div>
+                  <span id="reportTotalTickets" style="font-size: 20px; font-weight: 700; color: var(--color-primary);">0</span>
+                </div>
+
+                <div class="management-item">
+                  <div>
+                    <strong style="display: block; font-size: 13px;">Taxa de Resolução Global</strong>
+                    <span class="management-item__meta">Chamados com status 'Concluído'</span>
+                  </div>
+                  <span id="reportResolutionRate" style="font-size: 20px; font-weight: 700; color: var(--color-on-tertiary-container);">0%</span>
+                </div>
+
+                <div class="management-item">
+                  <div>
+                    <strong style="display: block; font-size: 13px;">Chamados Críticos em Aberto</strong>
+                    <span class="management-item__meta">Exigem atenção imediata</span>
+                  </div>
+                  <span id="reportCriticalTickets" style="font-size: 20px; font-weight: 700; color: var(--color-error);">0</span>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </main>
+
+      <!-- =============================================================
+           VIEW 4: CONFIGURAÇÕES (ADMINISTRAÇÃO DE CATEGORIAS E STATUS)
+      ============================================================== -->
+      <main id="view-configuracoes" class="app-view page">
+        <div class="page__inner">
+
+          <section class="page__hero">
+            <div>
+              <div class="page__eyebrow" aria-hidden="true">
+                <span class="page__eyebrow-line"></span>
+                <span class="page__eyebrow-label">Painel do Administrador</span>
+              </div>
+              <h1 class="page__title">Configurações do Sistema</h1>
+              <p class="page__subtitle">Cadastre e configure novas categorias de suporte, status operacionais e parâmetros globais.</p>
+            </div>
+
+            <button id="btnResetData" class="btn-secondary" style="color: var(--color-error); border-color: var(--color-error);" type="button">
+              <span class="material-symbols-outlined">restart_alt</span>
+              Restaurar Dados Padrão
+            </button>
+          </section>
+
+          <div class="config-layout">
+
+            <!-- Card 1: Gerenciamento de Usuários (Exclusivo Administrador) -->
+            <section id="sectionConfigUsers" class="config-card" aria-labelledby="usersAdminTitle" style="grid-column: 1 / -1;">
+              <div class="config-card__header">
+                <h3 id="usersAdminTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">group</span>
+                  Gerenciamento de Usuários & Contas
+                </h3>
+              </div>
+
+              <!-- Formulário de Cadastro de Usuário -->
+              <form id="formAddUser" style="display: flex; flex-direction: column; gap: 12px; background: var(--color-surface-container-low); padding: 14px; border-radius: var(--radius-lg);">
+                <div style="font-size: 12px; font-weight: 600; color: var(--color-primary);">+ Cadastrar Novo Usuário</div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="newUserName">Nome Completo *</label>
+                    <input id="newUserName" class="form-input" type="text" placeholder="Ex: Roberto Silva" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="newUserUsername">Nome de Usuário (Login) *</label>
+                    <input id="newUserUsername" class="form-input" type="text" placeholder="Ex: roberto.silva" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="newUserPassword">Senha Inicial *</label>
+                    <input id="newUserPassword" class="form-input" type="password" placeholder="Senha de acesso" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="newUserEmail">E-mail *</label>
+                    <input id="newUserEmail" class="form-input" type="email" placeholder="roberto@empresa.com" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="newUserPhone">Telefone</label>
+                    <input id="newUserPhone" class="form-input" type="tel" placeholder="(11) 98888-7777" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="newUserRole">Tipo de Usuário (Perfil de Acesso) *</label>
+                    <select id="newUserRole" class="form-select" required>
+                      <option value="cliente">Cliente (Somente Meus Chamados)</option>
+                      <option value="tecnico">Técnico (Operação & Atendimento)</option>
+                      <option value="admin">Administrador (Acesso Total)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary" style="align-self: flex-start; padding: 10px 20px; margin-top: 4px;">
+                  Cadastrar Usuário
+                </button>
+              </form>
+
+              <!-- Lista de Usuários do Sistema -->
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-on-surface-variant); margin-top: 4px;">Usuários Cadastrados no Banco</div>
+              <div id="userManagementList" class="management-list">
+                <!-- Preenchido dinamicamente -->
+              </div>
+            </section>
+
+            <!-- Card 2: Perfil do Usuário Conectado -->
+            <section id="sectionConfigProfile" class="config-card" aria-labelledby="userProfileTitle" style="grid-column: 1 / -1;">
+              <div class="config-card__header">
+                <h3 id="userProfileTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">account_circle</span>
+                  Meu Perfil & Foto
+                </h3>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap; padding: 12px 0;">
+                <div style="position: relative; display: inline-block;">
+                  <div id="configAvatarWrap" class="avatar-large-wrap">
+                    <span id="configAvatarIcon" class="material-symbols-outlined" style="font-size: 40px; color: var(--color-on-primary-fixed);">person</span>
+                    <img id="configAvatarImg" class="avatar-round-img" style="display: none;" alt="Foto de perfil grande" />
+                  </div>
+                  <button id="btnTriggerUploadConfig" class="avatar-edit-badge" title="Alterar foto de perfil" type="button">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">photo_camera</span>
+                  </button>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 240px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <h4 id="configUserNameTitle" style="font-size: 18px; font-weight: 700; color: var(--color-on-surface);">Administrador</h4>
+                    <span id="configUserRoleBadge" class="badge-role badge-role--admin">Admin</span>
+                  </div>
+                  <p id="configUserEmailText" style="font-size: 13px; color: var(--color-on-surface-variant); display: flex; align-items: center; gap: 4px;">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">mail</span>
+                    <span>admin@suporte.local</span>
+                  </p>
+                  <p id="configUserPhoneText" style="font-size: 12px; color: var(--color-on-surface-variant); display: flex; align-items: center; gap: 4px;">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">call</span>
+                    <span>(11) 99999-0001</span>
+                  </p>
+
+                  <div style="display: flex; gap: 10px; margin-top: 8px;">
+                    <button id="btnOpenPhotoModalConfig" class="btn-primary" style="padding: 8px 18px; font-size: 11px;" type="button">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                      Editar Meu Perfil & Foto
+                    </button>
+                    <button id="btnRemovePhotoConfig" class="btn-secondary" style="padding: 8px 16px; font-size: 11px; color: var(--color-error); border-color: var(--color-error);" type="button">
+                      Remover Foto
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Card 3: Segurança & Acesso (Troca de Senha) -->
+            <section id="sectionConfigSecurity" class="config-card" aria-labelledby="securityTitle" style="grid-column: 1 / -1;">
+              <div class="config-card__header">
+                <h3 id="securityTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">lock_reset</span>
+                  Segurança & Acesso (Trocar Senha)
+                </h3>
+              </div>
+
+              <form id="formChangePassword" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="inputCurrentPassword">Senha Atual *</label>
+                    <input id="inputCurrentPassword" class="form-input" type="password" placeholder="Digite sua senha atual" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inputNewPassword">Nova Senha *</label>
+                    <input id="inputNewPassword" class="form-input" type="password" placeholder="Digite a nova senha" required minlength="4" />
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end;">
+                  <button type="submit" class="btn-primary" style="padding: 10px 22px;">
+                    <span class="material-symbols-outlined">key</span>
+                    Atualizar Senha
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Card 4: Gerenciamento de Categorias (Restrito Admin) -->
+            <section id="sectionConfigCategories" class="config-card" aria-labelledby="catAdminTitle">
+              <div class="config-card__header">
+                <h3 id="catAdminTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">category</span>
+                  Categorias de Chamados
+                </h3>
+              </div>
+
+              <!-- Formulário de Cadastro de Categoria -->
+              <form id="formAddCategory" style="display: flex; flex-direction: column; gap: 12px; background: var(--color-surface-container-low); padding: 14px; border-radius: var(--radius-lg);">
+                <div style="font-size: 12px; font-weight: 600; color: var(--color-primary);">+ Cadastrar Nova Categoria</div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="catNameInput">Nome da Categoria</label>
+                    <input id="catNameInput" class="form-input" type="text" placeholder="Ex: Telecom, Ar Condicionado" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="catKeyInput">Código/Chave (sem espaço)</label>
+                    <input id="catKeyInput" class="form-input" type="text" placeholder="Ex: telecom, ar_cond" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="catIconInput">Ícone (Material Symbol)</label>
+                    <select id="catIconInput" class="form-select">
+                      <option value="router">router (Roteador/Rede)</option>
+                      <option value="bolt">bolt (Elétrica/Energia)</option>
+                      <option value="build">build (Ferramentas/Civil)</option>
+                      <option value="security">security (Segurança/CFTV)</option>
+                      <option value="phone">phone (Telefonia/Voz)</option>
+                      <option value="ac_unit">ac_unit (Climatização/AC)</option>
+                      <option value="print">print (Impressoras/Periféricos)</option>
+                      <option value="laptop">laptop (Hardware/Notebooks)</option>
+                      <option value="dns">dns (Servidores/Cloud)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="catColorInput">Cor de Identificação</label>
+                    <input id="catColorInput" class="form-input" type="color" value="#091426" style="height: 38px; padding: 2px;" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary" style="align-self: flex-start; padding: 10px 20px; margin-top: 4px;">
+                  Adicionar Categoria
+                </button>
+              </form>
+
+              <!-- Lista de Categorias Ativas -->
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-on-surface-variant); margin-top: 4px;">Categorias Existentes</div>
+              <div id="categoryManagementList" class="management-list">
+                <!-- Inserido dinamicamente -->
+              </div>
+            </section>
+
+            <!-- Card 5: Gerenciamento de Status (Restrito Admin) -->
+            <section id="sectionConfigStatuses" class="config-card" aria-labelledby="statusAdminTitle">
+              <div class="config-card__header">
+                <h3 id="statusAdminTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">rule</span>
+                  Status Operacionais
+                </h3>
+              </div>
+
+              <!-- Formulário de Cadastro de Status -->
+              <form id="formAddStatus" style="display: flex; flex-direction: column; gap: 12px; background: var(--color-surface-container-low); padding: 14px; border-radius: var(--radius-lg);">
+                <div style="font-size: 12px; font-weight: 600; color: var(--color-primary);">+ Cadastrar Novo Status</div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="statusNameInput">Nome do Status</label>
+                    <input id="statusNameInput" class="form-input" type="text" placeholder="Ex: Em Análise, Cancelado" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="statusKeyInput">Código/Chave (sem espaço)</label>
+                    <input id="statusKeyInput" class="form-input" type="text" placeholder="Ex: em_analise, cancelado" required />
+                  </div>
+                  <div class="form-group form-grid--full">
+                    <label class="form-label" for="statusColorInput">Cor da Etiqueta/Badge</label>
+                    <input id="statusColorInput" class="form-input" type="color" value="#1e293b" style="height: 38px; padding: 2px;" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary" style="align-self: flex-start; padding: 10px 20px; margin-top: 4px;">
+                  Adicionar Status
+                </button>
+              </form>
+
+              <!-- Lista de Status Ativos -->
+              <div style="font-size: 12px; font-weight: 600; color: var(--color-on-surface-variant); margin-top: 4px;">Status Configurados</div>
+              <div id="statusManagementList" class="management-list">
+                <!-- Inserido dinamicamente -->
+              </div>
+            </section>
+
+            <!-- Card 6: Gerenciamento de Chamados (Exclusivo Administrador) -->
+            <section id="sectionConfigTickets" class="config-card" aria-labelledby="ticketsAdminTitle" style="grid-column: 1 / -1;">
+              <div class="config-card__header">
+                <h3 id="ticketsAdminTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">confirmation_number</span>
+                  Gerenciamento de Chamados
+                </h3>
+              </div>
+
+              <div style="background: var(--color-surface-container-low); padding: 16px; border-radius: var(--radius-lg); display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--color-error-container, #fecaca);">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span class="material-symbols-outlined" style="color: var(--color-error); font-size: 24px;">warning</span>
+                  <div>
+                    <h4 style="font-size: 13px; font-weight: 600; color: var(--color-error); margin: 0;">Zona de Perigo — Limpeza Global de Chamados</h4>
+                    <p style="font-size: 12px; color: var(--color-on-surface-variant); margin: 2px 0 0 0;">
+                      Exclui <strong>todos</strong> os chamados registrados no banco de dados. Esta ação é irreversível e exige a confirmação de usuário e senha de um Administrador.
+                    </p>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--color-outline-variant);">
+                  <span style="font-size: 12px; color: var(--color-on-surface);">Total atual no sistema: <strong id="configTotalTicketsCount">0</strong> chamado(s)</span>
+                  <button id="btnOpenDeleteAllTicketsModal" type="button" class="btn-primary" style="background: var(--color-error); color: #ffffff; border-color: var(--color-error); padding: 8px 18px; font-size: 11px;">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">delete_sweep</span>
+                    Excluir Todos os Chamados
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Card 7: Identidade do Sistema (Restrito Admin) -->
+            <section id="sectionConfigBranding" class="config-card" aria-labelledby="systemBrandingTitle" style="grid-column: 1 / -1;">
+              <div class="config-card__header">
+                <h3 id="systemBrandingTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">branding_watermark</span>
+                  Identidade Visual & Textos do Sistema
+                </h3>
+              </div>
+
+              <form id="formSystemBranding" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="inputSystemTitle">Título Principal do Sistema / Painel *</label>
+                    <input id="inputSystemTitle" class="form-input" type="text" placeholder="Ex: Painel de Operações, Central de Serviços" value="Painel de Operações" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inputSystemSubtitle">Subtítulo / Descrição *</label>
+                    <input id="inputSystemSubtitle" class="form-input" type="text" placeholder="Ex: Monitoramento em tempo real da infraestrutura..." value="Monitoramento em tempo real da infraestrutura e requisições de serviço." required />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Imagem / Logotipo do Sistema (Upload do Computador)</label>
+                    <input id="inputFileSystemImage" type="file" accept="image/*" class="form-input" style="padding: 6px;" />
+                    <span style="font-size: 11px; color: var(--color-on-surface-variant);">O sistema ajusta automaticamente para largura máx. de 140px e altura máx. de 70px.</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inputUrlSystemImage">Ou Link / URL Direta da Imagem</label>
+                    <input id="inputUrlSystemImage" class="form-input" type="url" placeholder="https://exemplo.com/logo-empresa.png" />
+                  </div>
+                </div>
+
+                <!-- Pré-visualização da Imagem -->
+                <div style="display: flex; align-items: center; gap: 16px; background: var(--color-surface-container-low); padding: 12px 16px; border-radius: var(--radius-lg); margin-top: 4px;">
+                  <span style="font-size: 12px; font-weight: 600; color: var(--color-on-surface-variant);">Pré-visualização da Imagem Ajustada:</span>
+                  <div id="brandingPreviewWrap" style="max-width: 140px; max-height: 70px; display: flex; align-items: center; justify-content: center; background: #ffffff; padding: 4px; border: 1px dashed var(--color-outline-variant); border-radius: var(--radius-md); min-width: 80px; min-height: 40px;">
+                    <span id="brandingPreviewPlaceholder" style="font-size: 11px; color: var(--color-on-surface-variant);">Sem Imagem</span>
+                    <img id="brandingPreviewImg" class="hero__brand-img" style="display: none;" alt="Preview logo" />
+                  </div>
+                  <button id="btnRemoveSystemImage" type="button" class="btn-secondary" style="padding: 6px 12px; font-size: 11px; color: var(--color-error); border-color: var(--color-error); margin-left: auto;">
+                    Remover Imagem
+                  </button>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+                  <button type="submit" class="btn-primary">
+                    <span class="material-symbols-outlined">save</span>
+                    Salvar Identidade do Sistema
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Card 8: Informações de Ajuda (Restrito Admin) -->
+            <section id="sectionConfigHelpInfo" class="config-card" aria-labelledby="helpInfoAdminTitle" style="grid-column: 1 / -1;">
+              <div class="config-card__header">
+                <h3 id="helpInfoAdminTitle" class="config-card__title">
+                  <span class="material-symbols-outlined">help_center</span>
+                  Informações de Ajuda (Suporte aos Usuários)
+                </h3>
+              </div>
+
+              <form id="formHelpInfo" style="display: flex; flex-direction: column; gap: 14px;">
+                <p style="font-size: 12px; color: var(--color-on-surface-variant); margin: 0;">
+                  Cadastre os canais de contato e instruções de suporte. Estas informações ficarão visíveis para todos os usuários ao clicarem no botão de interrogação <strong>(?)</strong> no canto superior direito.
+                </p>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="inputHelpTitle">Texto / Título de Ajuda (Máx. 20 caracteres)</label>
+                    <input id="inputHelpTitle" class="form-input" type="text" maxlength="20" placeholder="Ex: Central de Ajuda" />
+                    <span style="font-size: 11px; color: var(--color-on-surface-variant);"><span id="helpTitleCharCount">0</span>/20 caracteres</span>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inputHelpEmail">E-mail de Suporte (Opcional)</label>
+                    <input id="inputHelpEmail" class="form-input" type="email" placeholder="suporte@empresa.com" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inputHelpSite">Site / Link da Base de Conhecimento (Opcional)</label>
+                    <input id="inputHelpSite" class="form-input" type="url" placeholder="https://ajuda.empresa.com" />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="inputHelpPhone">Telefone / Ramal de Contato (Opcional)</label>
+                    <input id="inputHelpPhone" class="form-input" type="tel" placeholder="(11) 98888-0000 ou Ramal 4004" />
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+                  <button type="submit" class="btn-primary">
+                    <span class="material-symbols-outlined">save</span>
+                    Salvar Informações de Ajuda
+                  </button>
+                </div>
+              </form>
+            </section>
+
+          </div>
+
+        </div>
+      </main>
+
+    </div><!-- /.main-content -->
+  </div><!-- /.app-layout -->
+
+  <!-- =====================================================================
+       MODAL: ALTERAR PERFIL & FOTO (NOME, EMAIL, CARGO, AVATAR)
+  ====================================================================== -->
+  <div id="modalUserProfile" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalUserProfileTitle">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="modalUserProfileTitle" class="modal-title">
+          <span class="material-symbols-outlined" style="color: var(--color-on-tertiary-container);">manage_accounts</span>
+          Editar Perfil do Usuário
+        </h2>
+        <button id="btnCloseModalProfile" class="action-btn" aria-label="Fechar janela">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="formUserProfile">
+        <div class="modal-body">
+          <!-- Preview Redondo -->
+          <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 0;">
+            <div id="modalAvatarPreviewWrap" class="avatar-large-wrap">
+              <span id="modalAvatarPreviewIcon" class="material-symbols-outlined" style="font-size: 40px; color: var(--color-on-primary-fixed);">person</span>
+              <img id="modalAvatarPreviewImg" class="avatar-round-img" style="display: none;" alt="Preview da Foto" />
+            </div>
+            <span style="font-size: 11px; font-weight: 600; color: var(--color-on-surface-variant); text-transform: uppercase;">Visualização da Foto Redonda</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group form-grid--full">
+              <label class="form-label" for="inputUserName">Nome Completo *</label>
+              <input id="inputUserName" class="form-input" type="text" placeholder="Ex: Ana Silva, Carlos Moura" value="Administrador" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputUserEmail">E-mail Corporativo *</label>
+              <input id="inputUserEmail" class="form-input" type="email" placeholder="Ex: admin@suporte.local" value="admin@suporte.local" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="inputUserPhone">Telefone / Ramal</label>
+              <input id="inputUserPhone" class="form-input" type="tel" placeholder="Ex: (11) 99999-0001" value="(11) 99999-0001" />
+            </div>
+
+            <div class="form-group form-grid--full" id="profileRoleGroup">
+              <label class="form-label" for="inputUserRole">Cargo / Função *</label>
+              <input id="inputUserRole" class="form-input" type="text" placeholder="Ex: Analista de Suporte N2, Administrador" value="Administrador" required />
+            </div>
+          </div>
+
+          <div style="margin-top: 8px;">
+            <!-- Opção 1: Upload do Arquivo -->
+            <div class="form-group">
+              <label class="form-label">Foto de Perfil: Enviar arquivo do computador</label>
+              <input id="inputFileAvatar" type="file" accept="image/*" class="form-input" style="padding: 6px;" />
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+              <hr style="flex: 1; border: none; border-top: 1px solid var(--color-surface-container);" />
+              <span style="font-size: 10px; color: var(--color-on-surface-variant); font-weight: 700; letter-spacing: 0.05em;">OU POR LINK / URL</span>
+              <hr style="flex: 1; border: none; border-top: 1px solid var(--color-surface-container);" />
+            </div>
+
+            <!-- Opção 2: URL Direta -->
+            <div class="form-group">
+              <label class="form-label" for="inputUrlAvatar">Link da foto (URL pública)</label>
+              <input id="inputUrlAvatar" class="form-input" type="url" placeholder="https://exemplo.com/minha-foto.jpg" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnResetAvatarModal" type="button" class="btn-secondary" style="margin-right: auto; color: var(--color-error); border-color: var(--color-error);">
+            Remover Foto
+          </button>
+          <button id="btnCancelModalProfile" type="button" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <span class="material-symbols-outlined">check</span>
+            Salvar Perfil
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: EDITAR USUÁRIO DO SISTEMA (ADMINISTRADOR)
+  ====================================================================== -->
+  <div id="modalEditUserAdmin" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalEditUserTitle">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="modalEditUserTitle" class="modal-title">
+          <span class="material-symbols-outlined" style="color: var(--color-on-tertiary-container);">manage_accounts</span>
+          Editar Cadastro de Usuário
+        </h2>
+        <button id="btnCloseModalEditUser" class="action-btn" aria-label="Fechar janela">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="formEditUserAdmin">
+        <input type="hidden" id="editUserId" />
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group form-grid--full">
+              <label class="form-label" for="editUserName">Nome Completo *</label>
+              <input id="editUserName" class="form-input" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editUserUsername">Nome de Usuário (Login) *</label>
+              <input id="editUserUsername" class="form-input" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editUserPassword">Nova Senha (deixe em branco para manter)</label>
+              <input id="editUserPassword" class="form-input" type="password" placeholder="Nova senha" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editUserEmail">E-mail *</label>
+              <input id="editUserEmail" class="form-input" type="email" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editUserPhone">Telefone</label>
+              <input id="editUserPhone" class="form-input" type="tel" />
+            </div>
+
+            <div class="form-group form-grid--full">
+              <label class="form-label" for="editUserRole">Tipo de Usuário *</label>
+              <select id="editUserRole" class="form-select" required>
+                <option value="cliente">Cliente (Somente Meus Chamados)</option>
+                <option value="tecnico">Técnico (Operação & Atendimento)</option>
+                <option value="admin">Administrador (Acesso Total)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnDeleteUserModal" type="button" class="btn-secondary" style="margin-right: auto; color: var(--color-error); border-color: var(--color-error);">
+            Remover Usuário
+          </button>
+          <button id="btnCancelModalEditUser" type="button" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <span class="material-symbols-outlined">save</span>
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: NOVO CHAMADO DE SUPORTE
+  ====================================================================== -->
+  <div id="modalNewTicket" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalNewTicketTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalNewTicketTitle" class="modal-title">
+          <span class="material-symbols-outlined" style="color: var(--color-on-tertiary-container);">add_circle</span>
+          Abrir Novo Chamado de Suporte
+        </h2>
+        <button id="btnCloseModalTicket" class="action-btn" aria-label="Fechar janela modal">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="formNewTicket">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="ticketTitle">Assunto / Descrição Resumida *</label>
+            <input id="ticketTitle" class="form-input" type="text" placeholder="Ex: Queda de link de internet - Sala 304" required />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="ticketRequester">Solicitante / Relatado por *</label>
+              <input id="ticketRequester" class="form-input" type="text" placeholder="Ex: Mariana Costa" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ticketLocation">Local / Ativo Afetado</label>
+              <input id="ticketLocation" class="form-input" type="text" placeholder="Ex: Bloco A - CPD 2" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ticketCategory">Categoria *</label>
+              <select id="ticketCategory" class="form-select" required>
+                <!-- Preenchido dinamicamente com as categorias cadastradas -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="ticketPriority">Prioridade *</label>
+              <select id="ticketPriority" class="form-select" required>
+                <option value="baixa">Baixa</option>
+                <option value="media" selected>Média</option>
+                <option value="alta">Alta</option>
+                <option value="critica">Crítica (Interrupção total)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ticketDescription">Detalhes do Ocorrido</label>
+            <textarea id="ticketDescription" class="form-textarea" placeholder="Descreva os sintomas, equipamentos envolvidos e impactos observados..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnCancelModalTicket" type="button" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">
+            <span class="material-symbols-outlined">save</span>
+            Registrar Chamado
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: DETALHES / EDIÇÃO COMPLETA DO CHAMADO
+  ====================================================================== -->
+  <div id="modalTicketDetails" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalDetailsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalDetailsTitle" class="modal-title">
+          <span class="material-symbols-outlined" style="color: var(--color-on-tertiary-container);">edit_note</span>
+          Editar Chamado <span id="detailTicketId" style="font-family: monospace; font-size: 15px; margin-left: 6px;"></span>
+        </h2>
+        <button id="btnCloseModalDetails" class="action-btn" aria-label="Fechar janela">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="formEditTicket">
+        <div class="modal-body">
+          <div style="background: var(--color-surface-container-low); padding: 12px 16px; border-radius: var(--radius-lg); margin-bottom: 8px;">
+            <p id="detailTicketMeta" style="font-size: 12px; color: var(--color-on-surface-variant);"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="editTicketTitle">Assunto / Descrição Resumida *</label>
+            <input id="editTicketTitle" class="form-input" type="text" required />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="editTicketRequester">Solicitante / Relatado por *</label>
+              <input id="editTicketRequester" class="form-input" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editTicketLocation">Local / Ativo Afetado</label>
+              <input id="editTicketLocation" class="form-input" type="text" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editTicketCategory">Categoria *</label>
+              <select id="editTicketCategory" class="form-select" required>
+                <!-- Preenchido dinamicamente -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editTicketPriority">Prioridade *</label>
+              <select id="editTicketPriority" class="form-select" required>
+                <option value="baixa">Baixa</option>
+                <option value="media">Média</option>
+                <option value="alta">Alta</option>
+                <option value="critica">Crítica</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="detailStatusSelect">Status Atual *</label>
+              <select id="detailStatusSelect" class="form-select" required>
+                <!-- Preenchido dinamicamente com os status -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="editTicketTechnician">Atribuído a (Suporte)</label>
+              <select id="editTicketTechnician" class="form-select">
+                <!-- Preenchido dinamicamente apenas com usuários de suporte/técnico/admin -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="editTicketDescription">Detalhes / Histórico do Ocorrido</label>
+            <textarea id="editTicketDescription" class="form-textarea" placeholder="Descreva os detalhes..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnDeleteTicketModal" type="button" class="btn-secondary" style="color: var(--color-error); border-color: var(--color-error); margin-right: auto;">
+            <span class="material-symbols-outlined">delete</span>
+            Excluir Chamado
+          </button>
+          <button id="btnCancelEditTicket" type="button" class="btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary">
+            <span class="material-symbols-outlined">save</span>
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: CONFIRMAÇÃO PARA EXCLUIR TODOS OS CHAMADOS (ADMIN)
+  ====================================================================== -->
+  <div id="modalConfirmDeleteAllTickets" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalDeleteAllTitle">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header" style="background: rgba(186, 26, 26, 0.08); border-bottom: 1px solid rgba(186, 26, 26, 0.2);">
+        <h2 id="modalDeleteAllTitle" class="modal-title" style="color: var(--color-error);">
+          <span class="material-symbols-outlined" style="color: var(--color-error);">warning</span>
+          Excluir Todos os Chamados
+        </h2>
+        <button id="btnCloseModalDeleteAll" class="action-btn" aria-label="Fechar janela" type="button">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="formConfirmDeleteAllTickets">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="background: var(--color-surface-container-low); padding: 12px; border-radius: var(--radius-md); border-left: 3px solid var(--color-error); font-size: 12px; line-height: 1.5; color: var(--color-on-surface-variant);">
+            <strong style="color: var(--color-error);">Atenção Crítica:</strong> Esta ação apagará permanentemente todos os chamados da base de dados e não poderá ser desfeita.
+          </div>
+
+          <p style="font-size: 12px; color: var(--color-on-surface); margin: 0;">
+            Para autorizar a limpeza completa, informe as credenciais de um usuário Administrador:
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="deleteAllAdminUsername">Nome de Usuário (Admin) *</label>
+            <input id="deleteAllAdminUsername" class="form-input" type="text" placeholder="Seu login de administrador" required autocomplete="username" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="deleteAllAdminPassword">Senha do Administrador *</label>
+            <input id="deleteAllAdminPassword" class="form-input" type="password" placeholder="Sua senha de administrador" required autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnCancelModalDeleteAll" type="button" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary" style="background: var(--color-error); border-color: var(--color-error); color: #ffffff;">
+            <span class="material-symbols-outlined">delete_forever</span>
+            Confirmar Exclusão Total
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Container de Mensagens Toast -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
